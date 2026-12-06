@@ -1,0 +1,731 @@
+{
+  "synthetic": true,
+  "annotation": "Explicit type and UTF-16 spans, authored independently from engine predictions.",
+  "documents": [
+    {
+      "id": "cpf-valido-1",
+      "format": "txt",
+      "category": "cpf-valido",
+      "text": "Dados de cadastro. CPF: 529.982.247-25.",
+      "labels": [
+        {
+          "unit": 0,
+          "start": 24,
+          "end": 38,
+          "type": "CPF"
+        }
+      ]
+    },
+    {
+      "id": "cpf-invalido-com-contexto-2",
+      "format": "txt",
+      "category": "cpf-invalido-com-contexto",
+      "text": "Dados de cadastro. CPF: 529.982.247-24.",
+      "labels": [
+        {
+          "unit": 0,
+          "start": 24,
+          "end": 38,
+          "type": "CPF"
+        }
+      ]
+    },
+    {
+      "id": "negativo-sem-contexto-3",
+      "format": "txt",
+      "category": "negativo-sem-contexto",
+      "text": "Lote de teste 0: 52998224724. Não há identificação de titular neste registro.",
+      "labels": []
+    },
+    {
+      "id": "email-4",
+      "format": "txt",
+      "category": "email",
+      "text": "Dados de cadastro. E-mail: teste0@example.com.",
+      "labels": [
+        {
+          "unit": 0,
+          "start": 27,
+          "end": 45,
+          "type": "EMAIL"
+        }
+      ]
+    },
+    {
+      "id": "telefone-5",
+      "format": "txt",
+      "category": "telefone",
+      "text": "Dados de cadastro. Telefone: (11) 99999-1234.",
+      "labels": [
+        {
+          "unit": 0,
+          "start": 29,
+          "end": 44,
+          "type": "TELEFONE"
+        }
+      ]
+    },
+    {
+      "id": "cnpj-6",
+      "format": "txt",
+      "category": "cnpj",
+      "text": "Dados de cadastro. CNPJ: 11.222.333/0001-81.",
+      "labels": [
+        {
+          "unit": 0,
+          "start": 25,
+          "end": 43,
+          "type": "CNPJ"
+        }
+      ]
+    },
+    {
+      "id": "cartao-7",
+      "format": "txt",
+      "category": "cartao",
+      "text": "Dados de cadastro. Cartão de teste: 4111 1111 1111 1111.",
+      "labels": [
+        {
+          "unit": 0,
+          "start": 36,
+          "end": 55,
+          "type": "CARTAO"
+        }
+      ]
+    },
+    {
+      "id": "endereco-8",
+      "format": "txt",
+      "category": "endereco",
+      "text": "Dados de cadastro. Entrega em Rua das Flores, 123.",
+      "labels": [
+        {
+          "unit": 0,
+          "start": 30,
+          "end": 49,
+          "type": "ENDERECO"
+        }
+      ]
+    },
+    {
+      "id": "pessoa-9",
+      "format": "txt",
+      "category": "pessoa",
+      "text": "Maria Oliveira solicitou a atualização do cadastro.",
+      "labels": [
+        {
+          "unit": 0,
+          "start": 0,
+          "end": 14,
+          "type": "PESSOA"
+        }
+      ]
+    },
+    {
+      "id": "csv-1",
+      "category": "csv",
+      "format": "csv",
+      "text": "nome;cpf;email\r\nMaria Oliveira;52998224724;csv0@example.com",
+      "labels": [
+        {
+          "unit": 3,
+          "start": 0,
+          "end": 14,
+          "type": "PESSOA"
+        },
+        {
+          "unit": 4,
+          "start": 0,
+          "end": 11,
+          "type": "CPF"
+        },
+        {
+          "unit": 5,
+          "start": 0,
+          "end": 16,
+          "type": "EMAIL"
+        }
+      ]
+    },
+    {
+      "id": "cpf-valido-11",
+      "format": "txt",
+      "category": "cpf-valido",
+      "text": "Revisão de atendimento: CPF: 52998224725.",
+      "labels": [
+        {
+          "unit": 0,
+          "start": 29,
+          "end": 40,
+          "type": "CPF"
+        }
+      ]
+    },
+    {
+      "id": "cpf-invalido-com-contexto-12",
+      "format": "txt",
+      "category": "cpf-invalido-com-contexto",
+      "text": "Revisão de atendimento: CPF: 529.982.247-24.",
+      "labels": [
+        {
+          "unit": 0,
+          "start": 29,
+          "end": 43,
+          "type": "CPF"
+        }
+      ]
+    },
+    {
+      "id": "negativo-sem-contexto-13",
+      "format": "txt",
+      "category": "negativo-sem-contexto",
+      "text": "Lote de teste 1: 52998224724. Não há identificação de titular neste registro.",
+      "labels": []
+    },
+    {
+      "id": "email-14",
+      "format": "txt",
+      "category": "email",
+      "text": "Revisão de atendimento: E-mail: teste1@example.com.",
+      "labels": [
+        {
+          "unit": 0,
+          "start": 32,
+          "end": 50,
+          "type": "EMAIL"
+        }
+      ]
+    },
+    {
+      "id": "telefone-15",
+      "format": "txt",
+      "category": "telefone",
+      "text": "Revisão de atendimento: Telefone: +55 (11) 99999-1234.",
+      "labels": [
+        {
+          "unit": 0,
+          "start": 34,
+          "end": 53,
+          "type": "TELEFONE"
+        }
+      ]
+    },
+    {
+      "id": "cnpj-16",
+      "format": "txt",
+      "category": "cnpj",
+      "text": "Revisão de atendimento: CNPJ: 12.ABC.345/01DE-35.",
+      "labels": [
+        {
+          "unit": 0,
+          "start": 30,
+          "end": 48,
+          "type": "CNPJ"
+        }
+      ]
+    },
+    {
+      "id": "cartao-17",
+      "format": "txt",
+      "category": "cartao",
+      "text": "Revisão de atendimento: Cartão de teste: 4111 1111 1111 1111.",
+      "labels": [
+        {
+          "unit": 0,
+          "start": 41,
+          "end": 60,
+          "type": "CARTAO"
+        }
+      ]
+    },
+    {
+      "id": "endereco-18",
+      "format": "txt",
+      "category": "endereco",
+      "text": "Revisão de atendimento: Entrega em Avenida Central, 45, sala 2.",
+      "labels": [
+        {
+          "unit": 0,
+          "start": 35,
+          "end": 62,
+          "type": "ENDERECO"
+        }
+      ]
+    },
+    {
+      "id": "pessoa-19",
+      "format": "txt",
+      "category": "pessoa",
+      "text": "João Pereira solicitou a atualização do cadastro.",
+      "labels": [
+        {
+          "unit": 0,
+          "start": 0,
+          "end": 12,
+          "type": "PESSOA"
+        }
+      ]
+    },
+    {
+      "id": "csv-2",
+      "category": "csv",
+      "format": "csv",
+      "text": "nome;cpf;email\r\nJoão Pereira;52998224724;csv1@example.com",
+      "labels": [
+        {
+          "unit": 3,
+          "start": 0,
+          "end": 12,
+          "type": "PESSOA"
+        },
+        {
+          "unit": 4,
+          "start": 0,
+          "end": 11,
+          "type": "CPF"
+        },
+        {
+          "unit": 5,
+          "start": 0,
+          "end": 16,
+          "type": "EMAIL"
+        }
+      ]
+    },
+    {
+      "id": "cpf-valido-21",
+      "format": "txt",
+      "category": "cpf-valido",
+      "text": "Documento de teste.\nCPF: 529.982.247-25.",
+      "labels": [
+        {
+          "unit": 0,
+          "start": 25,
+          "end": 39,
+          "type": "CPF"
+        }
+      ]
+    },
+    {
+      "id": "cpf-invalido-com-contexto-22",
+      "format": "txt",
+      "category": "cpf-invalido-com-contexto",
+      "text": "Documento de teste.\nCPF: 529.982.247-24.",
+      "labels": [
+        {
+          "unit": 0,
+          "start": 25,
+          "end": 39,
+          "type": "CPF"
+        }
+      ]
+    },
+    {
+      "id": "negativo-sem-contexto-23",
+      "format": "txt",
+      "category": "negativo-sem-contexto",
+      "text": "Lote de teste 2: 52998224724. Não há identificação de titular neste registro.",
+      "labels": []
+    },
+    {
+      "id": "email-24",
+      "format": "txt",
+      "category": "email",
+      "text": "Documento de teste.\nE-mail: teste2@example.com.",
+      "labels": [
+        {
+          "unit": 0,
+          "start": 28,
+          "end": 46,
+          "type": "EMAIL"
+        }
+      ]
+    },
+    {
+      "id": "telefone-25",
+      "format": "txt",
+      "category": "telefone",
+      "text": "Documento de teste.\nTelefone: (11) 99999-1234.",
+      "labels": [
+        {
+          "unit": 0,
+          "start": 30,
+          "end": 45,
+          "type": "TELEFONE"
+        }
+      ]
+    },
+    {
+      "id": "cnpj-26",
+      "format": "txt",
+      "category": "cnpj",
+      "text": "Documento de teste.\nCNPJ: 11.222.333/0001-81.",
+      "labels": [
+        {
+          "unit": 0,
+          "start": 26,
+          "end": 44,
+          "type": "CNPJ"
+        }
+      ]
+    },
+    {
+      "id": "cartao-27",
+      "format": "txt",
+      "category": "cartao",
+      "text": "Documento de teste.\nCartão de teste: 4111 1111 1111 1111.",
+      "labels": [
+        {
+          "unit": 0,
+          "start": 37,
+          "end": 56,
+          "type": "CARTAO"
+        }
+      ]
+    },
+    {
+      "id": "endereco-28",
+      "format": "txt",
+      "category": "endereco",
+      "text": "Documento de teste.\nEntrega em Travessa da Paz, 8.",
+      "labels": [
+        {
+          "unit": 0,
+          "start": 31,
+          "end": 49,
+          "type": "ENDERECO"
+        }
+      ]
+    },
+    {
+      "id": "pessoa-29",
+      "format": "txt",
+      "category": "pessoa",
+      "text": "Ana Souza solicitou a atualização do cadastro.",
+      "labels": [
+        {
+          "unit": 0,
+          "start": 0,
+          "end": 9,
+          "type": "PESSOA"
+        }
+      ]
+    },
+    {
+      "id": "csv-3",
+      "category": "csv",
+      "format": "csv",
+      "text": "nome;cpf;email\r\nAna Souza;52998224724;csv2@example.com",
+      "labels": [
+        {
+          "unit": 3,
+          "start": 0,
+          "end": 9,
+          "type": "PESSOA"
+        },
+        {
+          "unit": 4,
+          "start": 0,
+          "end": 11,
+          "type": "CPF"
+        },
+        {
+          "unit": 5,
+          "start": 0,
+          "end": 16,
+          "type": "EMAIL"
+        }
+      ]
+    },
+    {
+      "id": "cpf-valido-31",
+      "format": "txt",
+      "category": "cpf-valido",
+      "text": "Contato para entrega: CPF: 52998224725.",
+      "labels": [
+        {
+          "unit": 0,
+          "start": 27,
+          "end": 38,
+          "type": "CPF"
+        }
+      ]
+    },
+    {
+      "id": "cpf-invalido-com-contexto-32",
+      "format": "txt",
+      "category": "cpf-invalido-com-contexto",
+      "text": "Contato para entrega: CPF: 529.982.247-24.",
+      "labels": [
+        {
+          "unit": 0,
+          "start": 27,
+          "end": 41,
+          "type": "CPF"
+        }
+      ]
+    },
+    {
+      "id": "negativo-sem-contexto-33",
+      "format": "txt",
+      "category": "negativo-sem-contexto",
+      "text": "Lote de teste 3: 52998224724. Não há identificação de titular neste registro.",
+      "labels": []
+    },
+    {
+      "id": "email-34",
+      "format": "txt",
+      "category": "email",
+      "text": "Contato para entrega: E-mail: teste3@example.com.",
+      "labels": [
+        {
+          "unit": 0,
+          "start": 30,
+          "end": 48,
+          "type": "EMAIL"
+        }
+      ]
+    },
+    {
+      "id": "telefone-35",
+      "format": "txt",
+      "category": "telefone",
+      "text": "Contato para entrega: Telefone: +55 (11) 99999-1234.",
+      "labels": [
+        {
+          "unit": 0,
+          "start": 32,
+          "end": 51,
+          "type": "TELEFONE"
+        }
+      ]
+    },
+    {
+      "id": "cnpj-36",
+      "format": "txt",
+      "category": "cnpj",
+      "text": "Contato para entrega: CNPJ: 12.ABC.345/01DE-35.",
+      "labels": [
+        {
+          "unit": 0,
+          "start": 28,
+          "end": 46,
+          "type": "CNPJ"
+        }
+      ]
+    },
+    {
+      "id": "cartao-37",
+      "format": "txt",
+      "category": "cartao",
+      "text": "Contato para entrega: Cartão de teste: 4111 1111 1111 1111.",
+      "labels": [
+        {
+          "unit": 0,
+          "start": 39,
+          "end": 58,
+          "type": "CARTAO"
+        }
+      ]
+    },
+    {
+      "id": "endereco-38",
+      "format": "txt",
+      "category": "endereco",
+      "text": "Contato para entrega: Entrega em Alameda dos Ipês, 91.",
+      "labels": [
+        {
+          "unit": 0,
+          "start": 33,
+          "end": 53,
+          "type": "ENDERECO"
+        }
+      ]
+    },
+    {
+      "id": "pessoa-39",
+      "format": "txt",
+      "category": "pessoa",
+      "text": "Pedro Santos solicitou a atualização do cadastro.",
+      "labels": [
+        {
+          "unit": 0,
+          "start": 0,
+          "end": 12,
+          "type": "PESSOA"
+        }
+      ]
+    },
+    {
+      "id": "csv-4",
+      "category": "csv",
+      "format": "csv",
+      "text": "nome;cpf;email\r\nPedro Santos;52998224724;csv3@example.com",
+      "labels": [
+        {
+          "unit": 3,
+          "start": 0,
+          "end": 12,
+          "type": "PESSOA"
+        },
+        {
+          "unit": 4,
+          "start": 0,
+          "end": 11,
+          "type": "CPF"
+        },
+        {
+          "unit": 5,
+          "start": 0,
+          "end": 16,
+          "type": "EMAIL"
+        }
+      ]
+    },
+    {
+      "id": "cpf-valido-41",
+      "format": "txt",
+      "category": "cpf-valido",
+      "text": "😀 Exemplo para conferência. CPF: 529.982.247-25.",
+      "labels": [
+        {
+          "unit": 0,
+          "start": 34,
+          "end": 48,
+          "type": "CPF"
+        }
+      ]
+    },
+    {
+      "id": "cpf-invalido-com-contexto-42",
+      "format": "txt",
+      "category": "cpf-invalido-com-contexto",
+      "text": "😀 Exemplo para conferência. CPF: 529.982.247-24.",
+      "labels": [
+        {
+          "unit": 0,
+          "start": 34,
+          "end": 48,
+          "type": "CPF"
+        }
+      ]
+    },
+    {
+      "id": "negativo-sem-contexto-43",
+      "format": "txt",
+      "category": "negativo-sem-contexto",
+      "text": "Lote de teste 4: 52998224724. Não há identificação de titular neste registro.",
+      "labels": []
+    },
+    {
+      "id": "email-44",
+      "format": "txt",
+      "category": "email",
+      "text": "😀 Exemplo para conferência. E-mail: teste4@example.com.",
+      "labels": [
+        {
+          "unit": 0,
+          "start": 37,
+          "end": 55,
+          "type": "EMAIL"
+        }
+      ]
+    },
+    {
+      "id": "telefone-45",
+      "format": "txt",
+      "category": "telefone",
+      "text": "😀 Exemplo para conferência. Telefone: (11) 99999-1234.",
+      "labels": [
+        {
+          "unit": 0,
+          "start": 39,
+          "end": 54,
+          "type": "TELEFONE"
+        }
+      ]
+    },
+    {
+      "id": "cnpj-46",
+      "format": "txt",
+      "category": "cnpj",
+      "text": "😀 Exemplo para conferência. CNPJ: 11.222.333/0001-81.",
+      "labels": [
+        {
+          "unit": 0,
+          "start": 35,
+          "end": 53,
+          "type": "CNPJ"
+        }
+      ]
+    },
+    {
+      "id": "cartao-47",
+      "format": "txt",
+      "category": "cartao",
+      "text": "😀 Exemplo para conferência. Cartão de teste: 4111 1111 1111 1111.",
+      "labels": [
+        {
+          "unit": 0,
+          "start": 46,
+          "end": 65,
+          "type": "CARTAO"
+        }
+      ]
+    },
+    {
+      "id": "endereco-48",
+      "format": "txt",
+      "category": "endereco",
+      "text": "😀 Exemplo para conferência. Entrega em Estrada do Sol, 700.",
+      "labels": [
+        {
+          "unit": 0,
+          "start": 40,
+          "end": 59,
+          "type": "ENDERECO"
+        }
+      ]
+    },
+    {
+      "id": "pessoa-49",
+      "format": "txt",
+      "category": "pessoa",
+      "text": "Luiza Almeida solicitou a atualização do cadastro.",
+      "labels": [
+        {
+          "unit": 0,
+          "start": 0,
+          "end": 13,
+          "type": "PESSOA"
+        }
+      ]
+    },
+    {
+      "id": "csv-5",
+      "category": "csv",
+      "format": "csv",
+      "text": "nome;cpf;email\r\nLuiza Almeida;52998224724;csv4@example.com",
+      "labels": [
+        {
+          "unit": 3,
+          "start": 0,
+          "end": 13,
+          "type": "PESSOA"
+        },
+        {
+          "unit": 4,
+          "start": 0,
+          "end": 11,
+          "type": "CPF"
+        },
+        {
+          "unit": 5,
+          "start": 0,
+          "end": 16,
+          "type": "EMAIL"
+        }
+      ]
+    }
+  ]
+}

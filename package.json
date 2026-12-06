@@ -1,0 +1,14 @@
+{
+  "name": "escudo-lgpd",
+  "version": "0.7.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "evaluate": "node scripts/evaluate.mjs",
+    "start": ".venv\\Scripts\\python.exe -m uvicorn backend.main:app --host 127.0.0.1 --port 8000 --no-access-log"
+  },
+  "devDependencies": {
+    "playwright": "^1.65.1"
+  }
+}

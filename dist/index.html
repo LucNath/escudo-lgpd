@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Revise e mascare dados pessoais e bancários em textos e planilhas.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Escudo LGPD · Proteção de documentos</title>
+  <link rel="icon" href="./shield.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./review.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#input-title">Pular para análise</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="./" aria-label="Escudo LGPD, início">
+        <img src="./shield.svg" alt="" width="40" height="40">
+        <span>Escudo <small>LGPD</small></span>
+      </a>
+      <nav class="header-nav" aria-label="Principal">
+        <button class="nav-item nav-current" id="nav-analyze" type="button">Análise</button>
+        <button class="nav-item" id="nav-how" type="button">Como funciona</button>
+        <button class="nav-item" id="nav-project" type="button">Sobre o projeto</button>
+      </nav>
+      <span class="local-badge" id="analysis-location" role="status">Processamento no navegador</span>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <section class="profile-header" aria-labelledby="analysis-title">
+      <div>
+        <h1 id="analysis-title">Proteja dados em documentos</h1>
+        <p class="intro" id="analysis-intro">Revise dados pessoais e bancários em textos e planilhas antes de compartilhar.</p>
+      </div>
+      <fieldset id="profile-picker" class="profile-picker">
+        <legend>Perfil de análise</legend>
+        <div class="profile-options">
+          <label class="profile-option">
+            <input id="profile-general" type="radio" name="profile" value="general" checked>
+            <span><strong>Geral</strong><small>CPF, contatos e cartões</small></span>
+          </label>
+          <label class="profile-option">
+            <input id="profile-banking" type="radio" name="profile" value="banking">
+            <span><strong>Bancário</strong><small>Agência, conta, Pix e CVV</small></span>
+          </label>
+        </div>
+      </fieldset>
+    </section>
+
+    <div class="analysis-layout">
+      <section class="card input-card" aria-labelledby="input-title">
+        <div class="card-heading input-heading">
+          <h2 id="input-title" tabindex="-1">Adicionar conteúdo</h2>
+          <button id="example" class="secondary-button" type="button">Usar exemplo fictício</button>
+        </div>
+        <div id="input-tabs" class="tabs" role="tablist" aria-label="Origem do conteúdo">
+          <button id="tab-file" class="tab" type="button" role="tab" aria-selected="true" aria-controls="file-panel">Selecionar arquivo</button>
+          <button id="tab-text" class="tab" type="button" role="tab" aria-selected="false" aria-controls="text-panel" tabindex="-1">Colar texto</button>
+        </div>
+        <div id="file-panel" role="tabpanel" aria-labelledby="tab-file">
+          <label class="dropzone" id="dropzone" for="file">
+            <span class="upload-icon" aria-hidden="true">↑</span>
+            <span class="file-status" role="status">
+              <strong id="file-label">Arraste um arquivo ou selecione no computador</strong>
+              <span id="file-info">TXT ou CSV em UTF-8 · até 2 MB</span>
+            </span>
+            <input type="file" id="file" accept=".txt,.csv,text/plain,text/csv" aria-label="Selecionar arquivo TXT ou CSV" aria-describedby="file-info">
+          </label>
+        </div>
+        <div id="text-panel" role="tabpanel" aria-labelledby="tab-text" hidden>
+          <label for="text" class="sr-only">Texto para análise</label>
+          <textarea id="text" rows="6" placeholder="Cole aqui o trecho que você quer revisar…" autocomplete="off" spellcheck="false" aria-describedby="char-count"></textarea>
+          <p class="text-meta" id="char-count">0 caracteres</p>
+        </div>
+        <div class="settings">
+          <div id="method-settings">
+            <label for="mode">Método de análise</label>
+            <select id="mode" aria-describedby="mode-note" autocomplete="off">
+              <option value="rules">Regras e validação</option>
+              <option value="hybrid" id="hybrid-option" disabled>Regras + IA em português</option>
+            </select>
+            <small id="mode-note">CPF, CNPJ, contatos, cartões e regra experimental de endereço.</small>
+            <div id="model-status-row" class="model-status-row">
+              <span id="model-status" role="status"></span>
+              <button id="retry-model" class="text-button" type="button" hidden>Verificar novamente</button>
+            </div>
+          </div>
+          <label class="checkbox-row">
+            <input type="checkbox" id="protect-cnpj" checked>
+            <span>Incluir proteção de CNPJ <small id="cnpj-note">Política adicional para dados de empresas</small></span>
+          </label>
+        </div>
+        <div id="error" class="error" role="alert" hidden></div>
+        <div class="analysis-actions">
+          <button class="primary-button" id="analyze" type="button">Analisar e proteger</button>
+          <button class="secondary-button" id="clear" type="button" disabled>Limpar conteúdo</button>
+          <button class="secondary-button" id="cancel" type="button" hidden>Cancelar análise</button>
+        </div>
+        <p class="privacy-caption" id="privacy-caption">O conteúdo fica na memória deste navegador.</p>
+      </section>
+
+      <aside class="card coverage-card" aria-labelledby="coverage-title">
+        <h2 id="coverage-title">Cobertura da análise</h2>
+        <ul id="general-coverage" class="coverage-list">
+          <li><strong>Identificadores</strong><span>CPF e CNPJ, com validação</span></li>
+          <li><strong>Contatos</strong><span>E-mails e telefones</span></li>
+          <li><strong>Cartões</strong><span>Números com verificação de Luhn</span></li>
+          <li><strong>Nomes e localidades</strong><span id="ner-coverage">Disponíveis com IA no servidor</span></li>
+        </ul>
+        <div id="banking-coverage" hidden>
+          <p>Use rótulos no texto ou cabeçalhos no CSV para indicar os campos bancários.</p>
+          <dl class="banking-fields">
+            <div><dt>Agência</dt><dd><code>agencia</code></dd></div>
+            <div><dt>Conta bancária</dt><dd><code>conta_corrente</code></dd></div>
+            <div><dt>Chave Pix</dt><dd><code>chave_pix</code></dd></div>
+            <div><dt>Código de segurança do cartão</dt><dd><code>cvv</code></dd></div>
+          </dl>
+        </div>
+      </aside>
+    </div>
+
+    <section id="results" class="results" aria-labelledby="results-title" hidden>
+      <div class="results-heading">
+        <h2 id="results-title" tabindex="-1">Revisão do documento</h2>
+        <p id="result-subtitle"></p>
+      </div>
+      <dl class="stat-grid">
+        <div class="stat"><dt>Trechos protegidos</dt><dd id="stat-total">0</dd></div>
+        <div class="stat"><dt>Tipos encontrados</dt><dd id="stat-types">0</dd></div>
+        <div class="stat"><dt>Prioridade alta</dt><dd id="stat-risk">0</dd></div>
+        <div class="stat"><dt>Tempo de análise</dt><dd id="stat-time">0<small>ms</small></dd></div>
+      </dl>
+      <div id="results-body" class="results-body">
+        <section class="card preview-card" aria-labelledby="preview-title">
+          <div class="card-heading">
+            <h3 id="preview-title">Prévia do documento</h3>
+            <div class="segmented" role="group" aria-label="Versão exibida">
+              <button id="view-protected" type="button" aria-pressed="true">Protegido</button>
+              <button id="view-original" type="button" aria-pressed="false">Original</button>
+              <button id="view-compare" type="button" aria-pressed="false">Comparar</button>
+            </div>
+          </div>
+          <div id="text-preview" class="preview-panes">
+            <div id="text-original-pane" class="preview-pane" hidden>
+              <h4 class="preview-pane-title">Original</h4>
+              <pre id="original-text" tabindex="0" aria-label="Texto original"></pre>
+            </div>
+            <div class="preview-pane">
+              <h4 id="text-protected-title" class="preview-pane-title" hidden>Protegido</h4>
+              <pre id="preview" tabindex="0" aria-label="Texto protegido"></pre>
+            </div>
+          </div>
+          <div id="csv-preview" class="csv-preview" hidden>
+            <div class="csv-column-toolbar">
+              <div>
+                <h4>Proteção por coluna</h4>
+                <p id="csv-column-guide">Marque <strong>Proteger</strong> no cabeçalho para mascarar as células preenchidas da coluna.</p>
+              </div>
+              <div class="csv-column-summary">
+                <span id="csv-column-status" role="status"></span>
+                <button id="csv-clear-columns" class="text-button" type="button" hidden>Limpar colunas</button>
+              </div>
+            </div>
+            <p id="csv-hint" class="csv-hint">Selecione uma célula sublinhada para revisar as ocorrências.</p>
+            <div id="csv-panes" class="preview-panes">
+              <div id="csv-original-pane" class="preview-pane" hidden>
+                <h4 class="preview-pane-title">Original</h4>
+                <div id="csv-original-scroll" class="csv-scroll" role="region" aria-label="Planilha original" tabindex="0">
+                  <table id="csv-original-table" class="csv-table">
+                    <caption class="sr-only">Linhas e colunas do original</caption>
+                    <thead></thead>
+                    <tbody></tbody>
+                  </table>
+                </div>
+              </div>
+              <div class="preview-pane">
+                <h4 id="csv-protected-title" class="preview-pane-title" hidden>Protegido</h4>
+                <div id="csv-scroll" class="csv-scroll" role="region" aria-label="Planilha protegida" tabindex="0">
+                  <table id="csv-table" class="csv-table">
+                    <caption class="sr-only">Linhas e colunas da planilha</caption>
+                    <thead></thead>
+                    <tbody></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+            <div id="csv-row-pagination" class="csv-pagination" hidden>
+              <button id="csv-prev-rows" class="secondary-button" type="button" aria-label="Linhas anteriores">‹</button>
+              <span id="csv-row-range" role="status"></span>
+              <button id="csv-next-rows" class="secondary-button" type="button" aria-label="Próximas linhas">›</button>
+            </div>
+            <div id="csv-column-pagination" class="csv-pagination" hidden>
+              <button id="csv-prev-columns" class="secondary-button" type="button" aria-label="Colunas anteriores">‹</button>
+              <span id="csv-column-range" role="status"></span>
+              <button id="csv-next-columns" class="secondary-button" type="button" aria-label="Próximas colunas">›</button>
+            </div>
+          </div>
+          <div class="preview-foot">
+            <span id="preview-note">Os trechos identificados foram substituídos por marcadores.</span>
+            <button id="copy" class="text-button" type="button">Copiar protegido</button>
+          </div>
+        </section>
+        <section class="card findings-card" aria-labelledby="findings-title">
+          <h3 id="findings-title">Trechos por categoria</h3>
+          <div id="findings-list"></div>
+          <p class="risk-explanation">A prioridade indica quais categorias merecem atenção na revisão.</p>
+        </section>
+      </div>
+
+      <details id="review-panel" class="card review-card">
+        <summary><span>Ajustar proteção antes de baixar</span><small id="review-count"></small></summary>
+        <div class="review-content">
+          <div class="review-heading">
+            <p>As detecções vêm marcadas para proteção. Desmarque somente o que deve ficar visível.</p>
+            <button id="review-restore" class="text-button" type="button">Restaurar detecções</button>
+          </div>
+          <div id="review-filters" class="review-filters" hidden>
+            <div id="review-filter-fields" class="review-filter-fields">
+              <label for="review-category">Categoria
+                <select id="review-category"><option value="">Todas</option></select>
+              </label>
+              <label for="review-priority">Prioridade
+                <select id="review-priority">
+                  <option value="">Todas</option>
+                  <option value="alta">Alta</option>
+                  <option value="moderada">Moderada</option>
+                  <option value="adicional">Proteção adicional</option>
+                </select>
+              </label>
+            </div>
+            <div id="review-cell-filter" class="review-cell-filter" hidden>
+              <span id="review-cell-label"></span>
+              <button id="review-clear-cell" class="text-button" type="button">Limpar filtro da célula</button>
+            </div>
+            <p id="review-match-count" class="review-match-count" role="status" hidden></p>
+          </div>
+          <div id="review-list"></div>
+          <div id="review-pagination" class="review-pagination" hidden>
+            <button id="review-prev" class="secondary-button" type="button">Anterior</button>
+            <span id="review-page" role="status"></span>
+            <button id="review-next" class="secondary-button" type="button">Próxima</button>
+          </div>
+          <form id="manual-form" class="manual-form">
+            <label for="manual-term">Proteger outro trecho</label>
+            <p id="manual-help">Digite o trecho para marcar todas as correspondências exatas no texto ou nas células do CSV.</p>
+            <div>
+              <input id="manual-term" type="text" maxlength="256" autocomplete="off" spellcheck="false" aria-describedby="manual-help">
+              <button class="secondary-button" type="submit">Proteger trecho</button>
+            </div>
+          </form>
+          <div id="manual-terms" class="manual-terms"></div>
+          <div id="review-error" class="error" role="alert" hidden></div>
+        </div>
+      </details>
+      <p id="review-warning" class="review-warning" role="status" hidden></p>
+      <div class="download-bar">
+        <p>Confira os trechos protegidos antes de compartilhar.</p>
+        <div class="download-actions">
+          <button id="download-report" class="secondary-button" type="button">Baixar relatório JSON</button>
+          <button id="download" class="primary-button" type="button">Baixar arquivo protegido</button>
+        </div>
+      </div>
+      <p class="limitation">A detecção automática pode omitir informações e gerar falsos alertas. A revisão humana complementa o mascaramento.</p>
+    </section>
+
+    <footer class="site-footer"><strong>Escudo LGPD</strong><span>Projeto de Ciberproteção · Grupo G</span></footer>
+  </main>
+  <dialog id="info-dialog" aria-labelledby="dialog-title">
+    <button id="close-dialog" class="close-dialog" type="button" aria-label="Fechar">×</button>
+    <div id="dialog-content"></div>
+  </dialog>
+  <div id="toast" role="status" hidden></div>
+</body>
+</html>
