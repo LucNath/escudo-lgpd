@@ -18,7 +18,7 @@ test('Luhn: exemplos de teste e rejeição de sequências triviais', () => {
 });
 test('CPF inválido: contexto exige proteção, mesmo sem validade', () => {
   const input = 'CPF: 529.982.247-24';
-  assert.equal(mask(input, detect(input)), 'CPF: [CPF_REMOVIDO]');
+  assert.equal(mask(input, detect(input)), 'CPF: [MASCARADO:CPF]');
   assert.match(detect(input)[0].validation, /inválido/);
   assert.equal(detect('Lote 52998224724').length, 0);
 });
@@ -29,7 +29,7 @@ test('detecta tipos estruturados, endereço e CNPJ opcional', () => {
 });
 test('sobreposição: união impede expor o final de uma entidade', () => {
   const found = resolveOverlaps([{ start: 0, end: 6, type: 'EMAIL' }, { start: 3, end: 10, type: 'PESSOA' }]);
-  assert.equal(mask('abcdefghij seguro', found), '[EMAIL_REMOVIDO] seguro');
+  assert.equal(mask('abcdefghij seguro', found), '[MASCARADO:EMAIL] seguro');
 });
 test('CSV: preserva aspas, quebras e delimitadores dentro de células', () => {
   const input = '"nome;apelido",observacao\r\n"Ana, Bia","Linha 1\nLinha ""2"""';
@@ -52,15 +52,19 @@ test('CSV: limita estruturas com muitas linhas ou células', () => {
 });
 test('documento CSV usa cabeçalho como contexto e mantém número de células', async () => {
   const result = await analyzeDocument('cpf;email\n52998224724;ana@example.com', { format: 'csv' });
-  assert.deepEqual(parseCSV(result.protectedText).rows, [['cpf', 'email'], ['[CPF_REMOVIDO]', '[EMAIL_REMOVIDO]']]);
+  assert.deepEqual(parseCSV(result.protectedText).rows, [['cpf', 'email'], ['[MASCARADO:CPF]', '[MASCARADO:EMAIL]']]);
   assert.equal(result.report.total, 2);
   assert.equal(JSON.stringify(result.report).includes('ana@example.com'), false);
+});
+test('mascaramento CSV conserva a última linha vazia em uma planilha de uma coluna', async () => {
+  const result = await analyzeDocument('email\nana@example.com\n""', { format: 'csv' });
+  assert.deepEqual(parseCSV(result.protectedText).rows, [['email'], ['[MASCARADO:EMAIL]'], ['']]);
 });
 test('híbrido mapeia offsets por célula e nunca cruza limites de CSV', async () => {
   const result = await analyzeDocument('nome;nota\nAna;ok', {
     format: 'csv', mode: 'hybrid', ner: async (text) => [{ start: text.indexOf('Ana'), end: text.indexOf('Ana') + 3, type: 'PESSOA' }],
   });
-  assert.equal(result.protectedText, 'nome;nota\r\n[PESSOA_REMOVIDO];ok');
+  assert.equal(result.protectedText, 'nome;nota\r\n[MASCARADO:PESSOA];ok');
 });
 test('limites: rejeita arquivo grande e híbrido sem serviço', async () => {
   await assert.rejects(analyzeDocument('x'.repeat(2 * 1024 * 1024 + 1)), /limite/);
@@ -82,7 +86,7 @@ test('CSV envia as células separadas ao provedor de entidades', async () => {
     return [{ start: first, end: first + 14, type: 'PESSOA' }, { start: second, end: second + 12, type: 'PESSOA' }];
   } });
   assert.deepEqual(requested, ['nome', 'Maria Oliveira', 'Pedro Santos']);
-  assert.equal(r.protectedText, 'nome\r\n[PESSOA_REMOVIDO]\r\n[PESSOA_REMOVIDO]');
+  assert.equal(r.protectedText, 'nome\r\n[MASCARADO:PESSOA]\r\n[MASCARADO:PESSOA]');
 });
 
 test('híbrido limita caracteres antes de enviar e preserva o texto sem nova linha artificial', async () => {
@@ -97,7 +101,7 @@ test('revisão restaura apenas o trecho desmarcado e mantém o resultado origina
   const excluded = new Set([findingKey(initial.findings[1])]);
   const r = applyReview(initial, { excluded });
   assert.ok(r.protectedText.includes('ana@example.com'));
-  assert.ok(r.protectedText.includes('[CPF_REMOVIDO]'));
+  assert.ok(r.protectedText.includes('[MASCARADO:CPF]'));
   assert.equal(r.report.total, 1); assert.equal(r.report.review.unprotected_detections, 1);
   assert.equal(initial.report.total, 2);
   assert.equal(applyReview(initial).protectedText, initial.protectedText);
@@ -106,7 +110,7 @@ test('revisão restaura apenas o trecho desmarcado e mantém o resultado origina
 test('trechos adicionais cobrem todas as ocorrências exatas, com remoção reversível', async () => {
   const initial = await analyzeDocument('Maria Oliveira falou com Maria Oliveira.');
   const r = applyReview(initial, { manualTerms: ['Maria Oliveira'] });
-  assert.equal(r.protectedText, '[MANUAL_REMOVIDO] falou com [MANUAL_REMOVIDO].');
+  assert.equal(r.protectedText, '[MASCARADO:MANUAL] falou com [MASCARADO:MANUAL].');
   assert.equal(r.report.total, 2); assert.equal(r.report.review.manual_terms, 1);
   assert.equal(applyReview(initial).protectedText, initial.protectedText);
   const exported = JSON.stringify(reportForDownload(r));
@@ -117,7 +121,7 @@ test('trechos adicionais cobrem todas as ocorrências exatas, com remoção reve
 test('revisão CSV preserva linhas, colunas e neutralização de fórmulas', async () => {
   const initial = await analyzeDocument('nome;cpf;nota\nAna;52998224725;=1+1', { format: 'csv' });
   const r = applyReview(initial, { manualTerms: ['Ana'] });
-  assert.deepEqual(parseCSV(r.protectedText).rows, [['nome', 'cpf', 'nota'], ['[MANUAL_REMOVIDO]', '[CPF_REMOVIDO]', "'=1+1"]]);
+  assert.deepEqual(parseCSV(r.protectedText).rows, [['nome', 'cpf', 'nota'], ['[MASCARADO:MANUAL]', '[MASCARADO:CPF]', "'=1+1"]]);
   assert.equal(r.findings.find((f) => f.type === 'MANUAL').column, 1);
 });
 
@@ -126,9 +130,9 @@ test('proteção de coluna usa a posição e mascara apenas as células preenchi
   const result = applyReview(initial, { protectedColumns: new Set([2]) });
   assert.deepEqual(parseCSV(result.protectedText).rows, [
     ['nome', 'nome', 'nota'],
-    ['Ana', '[CELULA_PROTEGIDA]', "'=1+1"],
+    ['Ana', '[CELULA_MASCARADA]', "'=1+1"],
     ['Carla', '', '10'],
-    ['Davi; Silva', '[CELULA_PROTEGIDA]', '20'],
+    ['Davi; Silva', '[CELULA_MASCARADA]', '20'],
   ]);
   assert.deepEqual(result.report.review.protected_columns, [2]);
   assert.equal(result.report.review.column_occurrences, 2);
@@ -146,10 +150,10 @@ test('remover a proteção da coluna restaura as escolhas por ocorrência', asyn
   const options = { excluded, manualTerms: ['Maria Teste'] };
   const columns = new Set([1]);
   const protectedResult = applyReview(initial, { ...options, protectedColumns: columns });
-  assert.equal(protectedResult.protectedText, 'cpf;nome\r\n[CELULA_PROTEGIDA];[MANUAL_REMOVIDO]');
+  assert.equal(protectedResult.protectedText, 'cpf;nome\r\n[CELULA_MASCARADA];[MASCARADO:MANUAL]');
   assert.equal(protectedResult.report.review.unprotected_detections, 0);
   const undone = applyReview(initial, options);
-  assert.equal(undone.protectedText, 'cpf;nome\r\n52998224725;[MANUAL_REMOVIDO]');
+  assert.equal(undone.protectedText, 'cpf;nome\r\n52998224725;[MASCARADO:MANUAL]');
   assert.equal(undone.report.review.unprotected_detections, 1);
   const merged = applyReview(initial, { protectedColumns: columns });
   assert.equal(merged.findings[0].risk, 'alta');

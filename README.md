@@ -6,6 +6,8 @@ Sistema publicado: **https://escudo-lgpd.vercel.app**. O acesso de produção fo
 
 Documentação de funcionamento: [docs/funcionamento-do-sistema.md](docs/funcionamento-do-sistema.md), com fluxo de uso, arquitetura, detecção, revisão manual, API, privacidade e limitações.
 
+O roteiro reúne a demonstração e as respostas sobre anonimização e capacidade. [Roteiro de apresentação](docs/roteiro-de-apresentacao.md)
+
 ## Executar no Windows
 
 Use Python 3.12 e Node.js 22 ou posterior. Clone o projeto, instale as dependências e inicie o servidor.
@@ -32,12 +34,12 @@ O script `.\instalar.ps1` prepara o ambiente Python e instala o modelo. As vers�
 - O **Perfil bancário** acrescenta agência, conta, chave Pix e código de segurança do cartão às regras locais. Usa o contexto dos rótulos no texto e dos cabeçalhos no CSV. Os downloads protegidos usam o nome genérico `documento-bancario-protegido.txt` ou `documento-bancario-protegido.csv`.
 - Modo híbrido: mesmas regras, acrescidas de candidatos PER/LOC do spaCy `pt_core_news_sm` 3.8.0, processados no servidor da mesma origem da aplicação. Na publicação web, o texto é enviado por HTTPS e a interface informa esse processamento. A API retorna tipos e posições UTF-16, sem valores.
 - CPF/CNPJ/cartão inválido com rótulo contextual também é protegido. Validade matemática não significa existência ou titularidade.
-- Mascaramento integral por categoria; intervalos sobrepostos são unidos. Contagens representam intervalos, não pessoas únicas.
+- O mascaramento integral substitui cada trecho selecionado por um marcador como `[MASCARADO:CPF]`. A cópia mantém o contexto do texto e a estrutura de linhas e colunas do CSV.
 - Na seção **Ajustar proteção antes de baixar**, as detecções vêm marcadas por padrão. Desmarcar uma ocorrência mantém esse trecho visível e atualiza o arquivo, as contagens e o relatório. **Restaurar detecções** volta a proteger as sugestões automáticas.
 - É possível adicionar até 25 trechos de até 256 caracteres para proteger todas as correspondências exatas, respeitando maiúsculas, acentos e espaços. Em CSV, a busca ocorre dentro de cada célula. O relatório registra somente as quantidades e categorias da revisão, sem exportar os textos adicionais.
 - CSVs são analisados pelo spaCy como documentos separados por célula, em uma única requisição em lote. Nomes de linhas diferentes não são unidos pelo modelo.
 - A análise em andamento pode ser cancelada: a espera e a requisição do navegador são interrompidas e respostas atrasadas não são aplicadas. Isso não garante interromper um processamento que o servidor já iniciou.
-- TXT/CSV UTF-8, até 2 MB; a IA aceita até 150 mil caracteres de conteúdo. O limite é verificado antes do envio. PDF, XLSX e DOCX não são formatos de entrada deste MVP.
+- O limite de entrada para TXT, CSV e texto é de 2 MiB (2.097.152 bytes em UTF-8). O modo híbrido aceita até 150 mil caracteres. [Limites e teste de capacidade](docs/funcionamento-do-sistema.md#9-api-e-limites-de-entrada)
 - CSV respeita aspas, quebras em células, vírgula, ponto e vírgula e tabulação. A saída mantém células e delimitador, normaliza quebras de registros para CRLF e neutraliza fórmulas com apóstrofo. Não promete preservar os bytes originais.
 - A prévia de CSV exibe uma tabela com cabeçalhos, páginas de linhas e colunas e células protegidas destacadas. Clique em uma célula sublinhada para abrir suas ocorrências na revisão. **Ver célula** faz o caminho de volta.
 - A revisão pode ser filtrada por categoria, prioridade e célula. O download reúne a planilha inteira com as escolhas de proteção aplicadas. Em **Bancário**, o exemplo da aba de arquivos carrega um CSV fictício para experimentar o fluxo.
@@ -46,7 +48,7 @@ O script `.\instalar.ps1` prepara o ambiente Python e instala o modelo. As vers�
 - Relatório JSON sem valores originais ou nome do arquivo. Posições de linha e coluna usam base 1 e referem-se às células do CSV.
 - CSVs têm limite adicional de 10 mil linhas e 50 mil células para limitar uso de memória.
 - Nenhum documento em banco, disco, histórico ou logs da aplicação. Sem analytics, armazenamento local ou fontes externas. Isso não implica apagamento forense de memória, swap ou dumps do sistema.
-- Risco é uma prioridade operacional por tipo, sem equivalência com a classificação jurídica de dado pessoal sensível. Mascaramento não garante anonimização nem conformidade integral com a LGPD.
+- A prioridade ajuda a organizar a revisão. A anonimização depende da avaliação do risco de reidentificação com os dados que permanecem visíveis. [Estudo técnico da ANPD sobre anonimização](https://www.gov.br/anpd/pt-br/centrais-de-conteudo/documentos-tecnicos-orientativos/estudo_tecnico_sobre_anonimizacao_de_dados_na_lgpd___analise_juridica.pdf#page=17)
 
 ## Validar e reproduzir
 
@@ -59,7 +61,7 @@ npm.cmd run evaluate
 
 O experimento requer o servidor local iniciado. O corpus sintético anotado contém 50 documentos; o script cria `evaluation/corpus.json`, `evaluation/results.json` e `docs/resultados-piloto.md`. Ele usa exatamente o motor da interface. Resultados são de um piloto com templates repetidos e não devem ser generalizados para documentos reais. Metas e limitações estão no trabalho revisado.
 
-Os testes de navegador usam Playwright (`npm.cmd install` e `npx.cmd playwright install chromium` em outro computador). Execute `node tests/browser.mjs` com o servidor iniciado. O roteiro cobre análise, comparação de TXT e CSV, proteção por coluna, paginação, revisão e downloads. A versão 0.7.0 possui 30 testes de JavaScript e 9 testes da API.
+Os testes de navegador usam Playwright (`npm.cmd install` e `npx.cmd playwright install chromium` em outro computador). Execute `node tests/browser.mjs` com o servidor iniciado. O roteiro cobre análise, comparação de TXT e CSV, proteção por coluna, paginação, revisão e downloads. A versão 0.8.0 possui 31 testes de JavaScript e 9 testes da API.
 
 ## Estrutura
 

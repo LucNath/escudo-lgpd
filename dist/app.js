@@ -22,7 +22,7 @@ const bankingCSVExample = [
 ].join('\n');
 const methodNotes = {
   rules: 'CPF, CNPJ, contatos, cartões e regra experimental de endereço.',
-  hybrid: 'Acrescenta nomes e localidades pelo modelo em português.',
+  hybrid: 'Acrescenta nomes e localidades pelo modelo em português. Até 150 mil caracteres.',
 };
 let source = '', fileName = 'conteudo.txt', tab = 'file', result = null, revision = 0, busy = false;
 let fileRevision = 0, readingFile = false, toastTimer;
@@ -52,13 +52,13 @@ function toast(message) {
 }
 function updateActions() {
   $('analyze').disabled = busy || (tab === 'file' && readingFile);
-  $('analyze').textContent = busy ? 'Analisando conteúdo…' : 'Analisar e proteger';
+  $('analyze').textContent = busy ? 'Analisando conteúdo…' : 'Analisar e mascarar';
   $('analyze').setAttribute('aria-busy', String(busy));
   $('cancel').hidden = !busy;
   $('clear').hidden = busy;
   $('clear').disabled = !readingFile && !source && !$('text').value;
 }
-function showFileStatus(label = 'Arraste um arquivo ou selecione no computador', detail = 'TXT ou CSV em UTF-8 · até 2 MB') {
+function showFileStatus(label = 'Arraste um arquivo ou selecione no computador', detail = 'TXT ou CSV em UTF-8 · até 2 MiB') {
   $('file-label').textContent = label;
   $('file-info').textContent = detail;
 }
@@ -99,13 +99,13 @@ async function readFile(file) {
   updateActions();
   try {
     if (!/\.(txt|csv)$/i.test(file.name)) throw new Error('Escolha um arquivo TXT ou CSV.');
-    if (file.size > MAX_BYTES) throw new Error('O arquivo ultrapassa o limite de 2 MB.');
+    if (file.size > MAX_BYTES) throw new Error('O arquivo ultrapassa o limite de 2 MiB.');
     const content = new TextDecoder('utf-8', { fatal: true }).decode(await file.arrayBuffer());
     if (token !== fileRevision) return;
     if (!content.trim()) throw new Error('O arquivo está vazio.');
     source = content;
     fileName = file.name;
-    showFileStatus(fileName, `${(file.size / 1024).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} KB · pronto para analisar`);
+    showFileStatus(fileName, `${(file.size / 1024).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} KiB · pronto para analisar`);
   } catch (e) {
     if (token !== fileRevision) return;
     $('file').value = '';
@@ -132,9 +132,9 @@ function renderOriginalText(preview) {
 }
 
 const previewNotes = {
-  protected: 'Os trechos identificados foram substituídos por marcadores.',
+  protected: 'Os marcadores indicam o tipo de dado mascarado na cópia.',
   original: 'Conteúdo original disponível somente durante esta sessão.',
-  compare: 'Os destaques no original indicam os trechos protegidos.',
+  compare: 'Os destaques no original indicam os trechos mascarados.',
 };
 
 function showPreview(mode = 'protected') {

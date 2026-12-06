@@ -75,3 +75,9 @@ O teste de navegador confirmou em produção a seleção entre páginas, o CSV b
 A implantação `dpl_BcokuUSN4mVHLgyudRqBgWTaFpGA` oferece o modo **Comparar** na prévia de TXT e CSV. O original e o protegido aparecem lado a lado no computador e em sequência em telas estreitas. As tabelas do CSV compartilham a paginação. [Abrir o Escudo LGPD](https://escudo-lgpd.vercel.app/)
 
 O teste de navegador passou em produção para a comparação, o alinhamento das linhas do CSV, a revisão e o download protegido. A cópia da versão protegida com a comparação aberta foi confirmada no navegador local. Os 30 testes JavaScript e os 9 testes da API passaram localmente.
+
+## Atualização 0.8.0 — 6 de dezembro de 2026
+
+A implantação `dpl_6gbo7vVs8PgqYZGn5gPSUKVVrp7E` apresenta a ação **Analisar e mascarar** e marcadores como `[MASCARADO:CPF]`. O site informa o teto de 2 MiB e os limites de linhas e células do CSV. [Abrir o Escudo LGPD](https://escudo-lgpd.vercel.app/)
+
+Dois arquivos fictícios de 2.097.152 bytes foram processados no Chromium local. O CSV exportado conservou 6.250 linhas e 8 colunas, com 24.996 valores mascarados. O navegador rejeitou um arquivo de 2.097.153 bytes e uma entrada híbrida de 150.001 caracteres antes do envio. Os 31 testes JavaScript, os 9 testes da API e o roteiro do navegador em produção passaram. [Teste de capacidade](funcionamento-do-sistema.md#teste-de-capacidade)

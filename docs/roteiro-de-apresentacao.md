@@ -2,7 +2,7 @@
 
 **Roteiro de apresentação e defesa**
 
-Versão 0.2.0  ·  26 de novembro de 2026  ·  Duração sugerida de 6 a 8 minutos
+Versão 0.8.0  ·  6 de dezembro de 2026  ·  Duração sugerida de 6 a 8 minutos
 
 Acesse a demonstração em [escudo-lgpd.vercel.app](https://escudo-lgpd.vercel.app/)
 
@@ -10,7 +10,7 @@ Acesse a demonstração em [escudo-lgpd.vercel.app](https://escudo-lgpd.vercel.a
 
 > **Fala de abertura**
 >
-> “Quando alguém compartilha uma planilha, um CPF ou um e-mail pode passar despercebido. O Escudo LGPD ajuda a encontrar esses trechos, permite revisar o que deve ser removido e gera uma cópia para compartilhar. Vamos mostrar onde o processamento acontece e o que aprendemos ao comparar os dois métodos de detecção.”
+> “Quando alguém compartilha uma planilha, um CPF ou um e-mail pode passar despercebido. O Escudo LGPD ajuda a encontrar e revisar esses trechos. A cópia mascara os valores selecionados com marcadores que indicam a categoria. Vamos mostrar onde o processamento acontece e o que aprendemos ao comparar os dois métodos de detecção.”
 
 ## Ordem da apresentação
 
@@ -46,7 +46,7 @@ flowchart LR
 
 ### Da detecção ao mascaramento
 
-As regras verificam dígitos de CPF e CNPJ e usam Luhn para sequências de cartão. O modelo de IA identifica categorias e posições no texto. A aplicação reúne os intervalos sobrepostos e substitui cada trecho protegido por um marcador como `[CPF_REMOVIDO]`.
+As regras verificam dígitos de CPF e CNPJ e usam Luhn para sequências de cartão. O modelo de IA identifica categorias e posições no texto. A aplicação reúne os intervalos sobrepostos e substitui cada trecho protegido por um marcador como `[MASCARADO:CPF]`.
 
 Na revisão, o usuário pode desmarcar um falso alerta, restaurar as detecções ou adicionar um trecho exato. A interface recalcula a cópia e o relatório no navegador. O JSON contém contagens e categorias, com linha e coluna em CSV, e omite os valores originais.
 
@@ -54,7 +54,7 @@ Na revisão, o usuário pode desmarcar um falso alerta, restaurar as detecções
 
 O navegador lê cada célula e usa o cabeçalho como pista de contexto. No modo híbrido, a API recebe as células em lote e o spaCy analisa cada uma separadamente. A exportação preserva as linhas, as colunas e o delimitador identificado.
 
-A entrada aceita texto colado e arquivos TXT ou CSV em UTF-8 até 2 MB. O híbrido limita o conteúdo a 150 mil caracteres. O CSV aceita até 10 mil linhas e 50 mil células.
+A entrada aceita texto colado e arquivos TXT ou CSV em UTF-8 até 2 MiB. O híbrido limita o conteúdo a 150 mil caracteres. O CSV aceita até 10 mil linhas e 50 mil células.
 
 ## Demonstração ao vivo
 
@@ -65,7 +65,7 @@ Abra a aplicação antes de começar. [Escudo LGPD](https://escudo-lgpd.vercel.a
 | **Na tela** | **O que comentar** |
 | --- | --- |
 | **1. Clique em Usar exemplo fictício. Selecione Regras e validação e mantenha a opção de CNPJ marcada.** | “Neste método, o navegador lê e analisa o conteúdo.” |
-| **2. Clique em Analisar e proteger. Alterne entre Original e Protegido.** | “Nesta execução aparecem seis trechos. O marcador mostra a categoria do dado substituído, como `[EMAIL_REMOVIDO]`.” |
+| **2. Clique em Analisar e mascarar. Abra Comparar.** | “Nesta execução aparecem seis trechos. O marcador indica a categoria do dado mascarado, como `[MASCARADO:EMAIL]`.” |
 | **3. Abra Ajustar proteção antes de baixar. Digite Maria Oliveira e clique em Proteger trecho.** | “O nome passou pelo modo de regras e agora foi protegido por revisão manual. O contador sobe de seis para sete.” |
 | **4. Baixe o arquivo protegido e clique em Relatório JSON.** | “O arquivo mostra os marcadores. O relatório indica as categorias e registra a inclusão manual sem expor o nome digitado.” |
 
@@ -81,13 +81,13 @@ pelo e-mail maria@example.com.
 **Com proteção manual do nome**
 
 ```text
-[MANUAL_REMOVIDO] entrou em contato
-pelo e-mail [EMAIL_REMOVIDO].
+[MASCARADO:MANUAL] entrou em contato
+pelo e-mail [MASCARADO:EMAIL].
 ```
 
 ### Se houver tempo para comparar a IA
 
-Depois de exportar, selecione Regras + IA em português e analise o mesmo exemplo. A troca de método reinicia o resultado da revisão. Mostre o marcador `[PESSOA_REMOVIDO]` se o nome for identificado automaticamente. O relatório permite comparar as categorias encontradas.
+Depois de exportar, selecione Regras + IA em português e analise o mesmo exemplo. A troca de método reinicia o resultado da revisão. Mostre o marcador `[MASCARADO:PESSOA]` se o nome for identificado automaticamente. O relatório permite comparar as categorias encontradas.
 
 ### Alternativa se a demonstração falhar
 
@@ -140,7 +140,7 @@ No modo de regras, o conteúdo fica no navegador. No híbrido, a API recebe o te
 
 ### 5. Isso garante anonimização ou conformidade com a LGPD?
 
-A ferramenta reduz a exposição dos trechos que protege. A anonimização depende da possibilidade de reidentificar a pessoa com meios razoáveis. Informações restantes podem permitir essa identificação. [2]
+O mascaramento reduz a exposição e preserva a estrutura do documento. Ele apoia o processo de anonimização, que exige avaliar se os dados restantes permitem reidentificar alguém com meios razoáveis. Quando é importante manter utilidade estatística, uma técnica a avaliar é a generalização, como trocar idades por faixas etárias. [2, 5]
 
 ### 6. O que significa “prioridade alta”?
 
@@ -166,6 +166,10 @@ O CNPJ entra como proteção adicional de um identificador empresarial. A defini
 
 Avaliar documentos com formatos e contextos diferentes em uma amostra reservada. Medir precisão e cobertura por categoria ajudaria a identificar onde os alertas de localidade e as omissões de endereços mais afetam a revisão.
 
+### 12. O limite de 2 MiB é suficiente?
+
+Para o uso previsto no protótipo, sim. Testamos localmente um TXT e um CSV de 2.097.152 bytes cada. O CSV tinha 6.250 linhas, incluindo o cabeçalho, e 50 mil células. A versão híbrida também limita o conteúdo a 150 mil caracteres. Para lotes maiores, a decisão deve considerar o volume e a estrutura dos arquivos reais. [Teste de capacidade](funcionamento-do-sistema.md#teste-de-capacidade)
+
 ## Curiosidades para comentar
 
 ### O CNPJ já pode conter letras
@@ -186,7 +190,7 @@ A aplicação acrescenta um apóstrofo diante de valores que poderiam ser interp
 
 ### Um nome repetido pode gerar várias ocorrências
 
-Se o mesmo nome aparece em três pontos, a revisão pode proteger três trechos. Pessoas diferentes também podem receber o mesmo marcador `[PESSOA_REMOVIDO]`, que representa a categoria do dado.
+Se o mesmo nome aparece em três pontos, a revisão pode proteger três trechos. Pessoas diferentes também podem receber o mesmo marcador `[MASCARADO:PESSOA]`, que representa a categoria do dado.
 
 ### Fontes para consultar
 
@@ -205,3 +209,5 @@ Registros do projeto disponíveis na pasta docs do repositório.
 [3] [CyBOK 1.2 — Privacy & Online Rights e Law & Regulation](https://www.cybok.org/knowledgebase1_2/)
 
 [4] [Receita Federal — primeiro CNPJ alfanumérico](https://www.gov.br/receitafederal/pt-br/assuntos/noticias/2026/julho/receita-federal-gera-o-primeiro-cnpj-em-formato-alfanumerico)
+
+[5] [ANPD — estudo técnico sobre anonimização e generalização](https://www.gov.br/anpd/pt-br/centrais-de-conteudo/documentos-tecnicos-orientativos/estudo_tecnico_sobre_anonimizacao_de_dados_na_lgpd___analise_juridica.pdf#page=17)

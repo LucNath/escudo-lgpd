@@ -82,7 +82,7 @@ def test_csv_cells_are_independent_real_model():
         assert 'Pedro Santos' in values
         assert all('\n' not in value for value in values)
         assert 'Maria Oliveira' not in response.text
-        assert client.get('/api/health').json()['version'] == '0.7.0'
+        assert client.get('/api/health').json()['version'] == '0.8.0'
 
 
 def test_batch_input_is_validated_without_echoing_values():

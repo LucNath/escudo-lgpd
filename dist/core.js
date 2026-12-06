@@ -2,7 +2,7 @@
 import { BANKING_TYPES, detectBankingFields } from './banking.js';
 
 export const MAX_BYTES = 2 * 1024 * 1024;
-export const APP_VERSION = '0.7.0';
+export const APP_VERSION = '0.8.0';
 export const MAX_HYBRID_CHARS = 150_000;
 export const TYPES = {
   CPF: 'CPF', CNPJ: 'CNPJ', EMAIL: 'E-mail', TELEFONE: 'Telefone', CARTAO: 'Cartão',
@@ -100,7 +100,7 @@ export function detect(text, { protectCNPJ = true, extra = [], hint = '', profil
 export function mask(text, findings) {
   let cursor = 0, output = '';
   for (const f of findings) {
-    const marker = f.type === 'COLUNA' ? '[CELULA_PROTEGIDA]' : `[${f.type}_REMOVIDO]`;
+    const marker = f.type === 'COLUNA' ? '[CELULA_MASCARADA]' : `[MASCARADO:${f.type}]`;
     output += text.slice(cursor, f.start) + marker;
     cursor = f.end;
   }
@@ -156,7 +156,8 @@ export function serializeCSV(rows, delimiter) {
   return rows.map((r) => r.map((v) => {
     // Neutralize formulas when opening the downloaded CSV in spreadsheet software.
     const safe = neutralizeCSVFormula(v);
-    return /["\r\n]/.test(safe) || safe.includes(delimiter) ? `"${safe.replaceAll('"', '""')}"` : safe;
+    const singleEmptyCell = r.length === 1 && safe === '';
+    return singleEmptyCell || /["\r\n]/.test(safe) || safe.includes(delimiter) ? `"${safe.replaceAll('"', '""')}"` : safe;
   }).join(delimiter)).join('\r\n');
 }
 
@@ -169,7 +170,7 @@ export function makeUnits(text, format) {
 }
 
 export async function analyzeDocument(text, { format = 'txt', mode = 'rules', profile = 'general', protectCNPJ = true, ner } = {}) {
-  if (new TextEncoder().encode(text).length > MAX_BYTES) throw new Error('O arquivo ultrapassa o limite de 2 MB.');
+  if (new TextEncoder().encode(text).length > MAX_BYTES) throw new Error('O conteúdo ultrapassa o limite de 2 MiB.');
   const start = performance.now();
   const { units, csv } = makeUnits(text, format);
   const banking = profile === 'banking';

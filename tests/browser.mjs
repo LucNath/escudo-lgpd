@@ -38,7 +38,7 @@ try {
   await page.locator('#results').waitFor({ state: 'visible' });
   assert.equal(await page.evaluate(() => document.activeElement.id), 'results-title');
   assert.equal(await page.locator('#stat-total').textContent(), '6');
-  assert.ok((await page.locator('#preview').textContent()).includes('[CPF_REMOVIDO]'));
+  assert.ok((await page.locator('#preview').textContent()).includes('[MASCARADO:CPF]'));
   assert.equal(requests.filter((r) => r.method === 'POST').length, 0, 'Rules mode sends no document to server');
   const report = JSON.parse(await downloadText('#download-report'));
   assert.equal(report.total, 6);
@@ -49,7 +49,7 @@ try {
   await page.locator('#view-compare').click();
   assert.equal(await page.locator('#view-compare').getAttribute('aria-pressed'), 'true');
   assert.ok((await originalText.textContent()).includes('529.982.247-25'));
-  assert.ok((await page.locator('#preview').textContent()).includes('[CPF_REMOVIDO]'));
+  assert.ok((await page.locator('#preview').textContent()).includes('[MASCARADO:CPF]'));
   const originalBounds = await originalText.boundingBox();
   const protectedBounds = await page.locator('#preview').boundingBox();
   assert.ok(originalBounds.x + originalBounds.width <= protectedBounds.x, 'Comparison panes are side by side');
@@ -84,7 +84,7 @@ try {
   await page.waitForFunction(() => !document.getElementById('hybrid-option').disabled);
   await page.locator('#mode').selectOption('hybrid'); await page.locator('#analyze').click();
   await page.locator('#results').waitFor({ state: 'visible' });
-  assert.ok((await page.locator('#preview').textContent()).includes('[PESSOA_REMOVIDO]'));
+  assert.ok((await page.locator('#preview').textContent()).includes('[MASCARADO:PESSOA]'));
   assert.ok((await page.locator('#privacy-caption').textContent()).includes('enviado ao servidor'));
   assert.ok(requests.some((r) => r.method === 'POST' && r.url.endsWith('/api/entities')));
   await page.locator('#file').setInputFiles({ name: 'nomes.csv', mimeType: 'text/csv', buffer: Buffer.from('nome\nMaria Oliveira\nPedro Santos') });
@@ -99,7 +99,7 @@ try {
   await page.locator('#file').setInputFiles({ name: 'teste.csv', mimeType: 'text/csv', buffer: Buffer.from('cpf;email;observacao\n52998224724;teste@example.com;=1+1') });
   await page.locator('#analyze').click(); await page.locator('#results').waitFor({ state: 'visible' });
   const csv = await downloadText('#download');
-  assert.ok(csv.includes('[CPF_REMOVIDO];[EMAIL_REMOVIDO];\'=1+1'));
+  assert.ok(csv.includes('[MASCARADO:CPF];[MASCARADO:EMAIL];\'=1+1'));
   const csvTable = page.locator('#csv-table');
   assert.equal(await csvTable.isVisible(), true);
   assert.equal(await page.locator('#preview').isVisible(), false);
@@ -119,18 +119,18 @@ try {
   assert.ok((await csvTable.locator('tbody').textContent()).includes('teste@example.com'));
   await page.locator('#review-restore').click();
   assert.equal(await page.locator('#review-category').inputValue(), 'EMAIL');
-  assert.ok((await csvTable.locator('tbody').textContent()).includes('[EMAIL_REMOVIDO]'));
+  assert.ok((await csvTable.locator('tbody').textContent()).includes('[MASCARADO:EMAIL]'));
   await page.locator('#tab-text').click();
   assert.equal(await csvTable.locator('tbody tr').count(), 0, 'Switching input clears the CSV preview');
   await page.locator('#text').fill('<img src=x onerror=alert(1)> CPF: 529.982.247-24');
   await page.locator('#analyze').click(); await page.locator('#results').waitFor({ state: 'visible' });
   assert.equal(await page.locator('#preview img').count(), 0);
-  assert.ok((await page.locator('#preview').textContent()).includes('[CPF_REMOVIDO]'));
+  assert.ok((await page.locator('#preview').textContent()).includes('[MASCARADO:CPF]'));
   await page.locator('#review-panel > summary').click();
   await page.locator('#manual-term').fill('<img src=x onerror=alert(1)>');
   await page.locator('#manual-form button[type=submit]').click();
   assert.equal(await page.locator('#manual-terms img').count(), 0);
-  assert.ok((await page.locator('#preview').textContent()).includes('[MANUAL_REMOVIDO]'));
+  assert.ok((await page.locator('#preview').textContent()).includes('[MASCARADO:MANUAL]'));
 
   // Review pagination retains decisions without rendering hundreds of controls at once.
   await page.locator('#text').fill(Array.from({ length: 45 }, (_, i) => `teste${i}@example.com`).join('\n'));
@@ -190,7 +190,7 @@ try {
   await page.locator('#results').waitFor({ state: 'visible' });
   const bankingPreview = await csvTable.locator('tbody').textContent();
   for (const type of ['AGENCIA', 'CONTA', 'CHAVE_PIX', 'CVV']) {
-    assert.ok(bankingPreview.includes(`[${type}_REMOVIDO]`));
+    assert.ok(bankingPreview.includes(`[MASCARADO:${type}]`));
   }
   assert.ok(bankingPreview.includes('R$ 125,90'));
   assert.equal(await page.locator('#stat-total').textContent(), '8');
@@ -199,7 +199,7 @@ try {
   assert.equal(await page.locator('#csv-column-status').textContent(), '1 coluna · 2 células protegidas');
   assert.ok((await csvTable.locator('thead').textContent()).includes('nome_titular'));
   assert.equal((await csvTable.locator('tbody').textContent()).includes('Renata Exemplo'), false);
-  assert.equal((await csvTable.locator('tbody').textContent()).match(/\[CELULA_PROTEGIDA\]/g).length, 2);
+  assert.equal((await csvTable.locator('tbody').textContent()).match(/\[CELULA_MASCARADA\]/g).length, 2);
   const originalTable = page.locator('#csv-original-table');
   await page.locator('#view-compare').click();
   assert.equal(await originalTable.isVisible(), true);
@@ -212,13 +212,13 @@ try {
   await nameColumn.uncheck();
   assert.ok((await csvTable.locator('tbody').textContent()).includes('Renata Exemplo'));
   await nameColumn.check();
-  assert.ok((await csvTable.locator('tbody').textContent()).includes('[CELULA_PROTEGIDA]'));
+  assert.ok((await csvTable.locator('tbody').textContent()).includes('[CELULA_MASCARADA]'));
   await page.locator('#csv-scroll').evaluate((scroller) => { scroller.scrollLeft = 100; });
   await page.waitForFunction(() => document.getElementById('csv-original-scroll').scrollLeft > 0
     && document.getElementById('csv-original-scroll').scrollLeft === document.getElementById('csv-scroll').scrollLeft);
   const protectedColumnsCSV = await downloadText('#download');
   assert.ok(protectedColumnsCSV.includes('nome_titular;agencia;conta_corrente'));
-  assert.ok(protectedColumnsCSV.includes('[CELULA_PROTEGIDA];[AGENCIA_REMOVIDO]'));
+  assert.ok(protectedColumnsCSV.includes('[CELULA_MASCARADA];[MASCARADO:AGENCIA]'));
   assert.equal(protectedColumnsCSV.includes('Paulo Amostra'), false);
   const protectedColumnsReportText = await downloadText('#download-report');
   assert.deepEqual(JSON.parse(protectedColumnsReportText).review.protected_columns, [1]);
@@ -232,7 +232,7 @@ try {
   assert.equal(await nameColumn.isChecked(), false);
   assert.ok((await csvTable.locator('tbody').textContent()).includes('Renata Exemplo'));
 
-  const accountCell = csvTable.getByRole('button', { name: /\[CONTA_REMOVIDO\].*linha 3, coluna 3/ });
+  const accountCell = csvTable.getByRole('button', { name: /\[MASCARADO:CONTA\].*linha 3, coluna 3/ });
   await accountCell.click();
   assert.equal(await page.locator('#review-cell-label').textContent(), 'Linha 3 · coluna 3');
   assert.equal(await page.locator('#review-list input').count(), 1);
@@ -262,7 +262,7 @@ try {
   const bankingDownload = await pendingDownload;
   assert.equal(bankingDownload.suggestedFilename(), 'documento-bancario-protegido.csv');
   assert.ok((await fs.readFile(await bankingDownload.path(), 'utf8'))
-    .includes('[AGENCIA_REMOVIDO];[CONTA_REMOVIDO];[CHAVE_PIX_REMOVIDO];[CVV_REMOVIDO];125,90'));
+    .includes('[MASCARADO:AGENCIA];[MASCARADO:CONTA];[MASCARADO:CHAVE_PIX];[MASCARADO:CVV];125,90'));
   const bankingReportText = await downloadText('#download-report');
   const bankingReport = JSON.parse(bankingReportText);
   assert.equal(bankingReport.profile, 'banking');
@@ -295,10 +295,10 @@ try {
   assert.ok((await originalTable.locator('thead').textContent()).includes('chave_pix'));
   assert.ok((await originalTable.locator('tbody').textContent()).includes('ultima@example.com'));
   assert.equal((await csvTable.locator('tbody').textContent()).includes('ultima@example.com'), false);
-  assert.ok((await page.evaluate(() => document.activeElement.textContent)).includes('[CHAVE_PIX_REMOVIDO]'));
+  assert.ok((await page.evaluate(() => document.activeElement.textContent)).includes('[MASCARADO:CHAVE_PIX]'));
   await page.locator('#csv-prev-columns').click();
   assert.equal(await nameColumn.isChecked(), true);
-  assert.equal((await csvTable.locator('tbody').textContent()).match(/\[CELULA_PROTEGIDA\]/g).length, 2);
+  assert.equal((await csvTable.locator('tbody').textContent()).match(/\[CELULA_MASCARADA\]/g).length, 2);
   await page.locator('#csv-prev-rows').click();
   assert.equal(await page.locator('#csv-row-range').textContent(), 'Linhas 2–21 de 23');
   assert.deepEqual(requests.slice(bankingRequestsStart).filter((r) => /^https?:/.test(r.url)), []);

@@ -25,9 +25,9 @@ test('perfil bancário não chama IA e preserva valores e identificadores fora d
   assert.equal(banking.report.profile, 'banking');
   assert.deepEqual(banking.report.by_type, { AGENCIA: 2, CONTA: 2, CVV: 1 });
   assert.equal(banking.protectedText, text
-    .replaceAll(/0012-X|0001-0/g, '[AGENCIA_REMOVIDO]')
-    .replaceAll(/001\.234-5|000002-0/g, '[CONTA_REMOVIDO]')
-    .replace('CVC2: 0000', 'CVC2: [CVV_REMOVIDO]'));
+    .replaceAll(/0012-X|0001-0/g, '[MASCARADO:AGENCIA]')
+    .replaceAll(/001\.234-5|000002-0/g, '[MASCARADO:CONTA]')
+    .replace('CVC2: 0000', 'CVC2: [MASCARADO:CVV]'));
   assert.ok(banking.findings.every(({ risk }) => risk === 'alta'));
 });
 
@@ -42,7 +42,7 @@ test('cinco formatos de chave Pix são protegidos pelo contexto, inclusive CNPJ 
   const text = keys.map(([kind, key]) => `Chave Pix (${kind}): ${key}`).join('\n');
   const result = await analyzeDocument(text, { profile: 'banking', protectCNPJ: false });
   assert.deepEqual(result.report.by_type, { CHAVE_PIX: keys.length });
-  assert.equal(result.protectedText, keys.map(([kind]) => `Chave Pix (${kind}): [CHAVE_PIX_REMOVIDO]`).join('\n'));
+  assert.equal(result.protectedText, keys.map(([kind]) => `Chave Pix (${kind}): [MASCARADO:CHAVE_PIX]`).join('\n'));
   const report = JSON.stringify(reportForDownload(result));
   for (const [, key] of keys) assert.equal(report.includes(key), false);
 });
@@ -60,10 +60,10 @@ test('CSV bancário reconhece cabeçalhos e mantém os dados fora deles e o flux
   ]);
   assert.equal(analysis.protectedText, [
     'Código da Agência;contaCorrente;chave_pix_evp;cvv;valor;protocolo',
-    '[AGENCIA_REMOVIDO];[CONTA_REMOVIDO];[CHAVE_PIX_REMOVIDO];[CVV_REMOVIDO];125,90;2048',
+    '[MASCARADO:AGENCIA];[MASCARADO:CONTA];[MASCARADO:CHAVE_PIX];[MASCARADO:CVV];125,90;2048',
     ';;;;90,00;2049',
   ].join('\r\n'));
-  assert.equal(reviewed.protectedText, analysis.protectedText.replace('[CONTA_REMOVIDO]', '000123-4'));
+  assert.equal(reviewed.protectedText, analysis.protectedText.replace('[MASCARADO:CONTA]', '000123-4'));
   assert.equal(reviewed.report.review.unprotected_detections, 1);
   const report = reportForDownload(reviewed);
   assert.equal(report.profile, 'banking');

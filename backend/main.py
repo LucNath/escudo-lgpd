@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 MAX_BYTES = 2 * 1024 * 1024
 MAX_CHARS = 150_000
 MAX_UNITS = 50_000
-APP_VERSION = "0.7.0"
+APP_VERSION = "0.8.0"
 MODEL = "pt_core_news_sm"
 MODEL_LOCK = Lock()
 
@@ -115,13 +115,13 @@ def entities_batch(texts, nlp):
 async def limited_body(request):
     try:
         if int(request.headers.get("content-length", "0")) > MAX_BYTES:
-            raise HTTPException(413, "Texto acima do limite de 2 MB.")
+            raise HTTPException(413, "Requisição acima do limite de 2 MiB.")
     except ValueError:
         raise HTTPException(400, "Tamanho inválido.")
     data = bytearray()
     async for chunk in request.stream():
         if len(data) + len(chunk) > MAX_BYTES:
-            raise HTTPException(413, "Texto acima do limite de 2 MB.")
+            raise HTTPException(413, "Requisição acima do limite de 2 MiB.")
         data.extend(chunk)
     return data
 

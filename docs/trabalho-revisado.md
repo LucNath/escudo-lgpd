@@ -35,24 +35,24 @@ O CNPJ é uma proteção adicional configurável. Não é automaticamente classi
 
 Validação e proteção são decisões diferentes. Um CPF com dígito incorreto continua sendo mascarado quando aparece após um rótulo CPF ou em uma coluna identificada como CPF. Fora desse contexto, sequências inválidas não são reconhecidas automaticamente como CPF. As mesmas decisões contextuais são aplicadas a CNPJ e cartão. Essas regras são heurísticas e podem produzir falsos alertas ou omissões.
 
-O mascaramento substitui integralmente o intervalo detectado por um marcador de categoria. Não preserva os últimos dígitos no modo padrão e não mantém uma tabela de associação para recuperar o valor original.
+Para reduzir a exposição antes do compartilhamento, recomenda-se mascarar integralmente os identificadores desnecessários. O Escudo produz uma cópia com marcadores de categoria na posição dos valores, conservando os rótulos no texto e a estrutura do CSV.
 
 | Categoria | Exemplo de saída |
 | --- | --- |
-| CPF | CPF: [CPF_REMOVIDO] |
-| E-mail | Contato: [EMAIL_REMOVIDO] |
-| Pessoa | [PESSOA_REMOVIDO] solicitou atendimento. |
-| Endereço | Entrega: [ENDERECO_REMOVIDO] |
+| CPF | CPF: [MASCARADO:CPF] |
+| E-mail | Contato: [MASCARADO:EMAIL] |
+| Pessoa | [MASCARADO:PESSOA] solicitou atendimento. |
+| Endereço | Entrega: [MASCARADO:ENDERECO] |
 
-Ocorrências repetidas são tratadas em todas as posições detectadas. Marcadores da mesma categoria não representam identificadores únicos de uma pessoa. Quando detecções se sobrepõem, a união dos intervalos é removida para evitar expor parte de um trecho reconhecido. Uma prioridade determinística escolhe a categoria do marcador; a contagem representa intervalos finais de proteção, não entidades únicas.
+Ocorrências repetidas são mascaradas em todas as posições detectadas. Quando há sobreposição, o mascaramento cobre a união dos intervalos. A categoria do marcador indica o tipo do dado e as contagens correspondem aos intervalos finais de proteção.
 
 A prioridade alta de revisão é atribuída a CPF e cartão; os demais tipos recebem prioridade moderada, enquanto CNPJ é apresentado como proteção adicional. Trata-se de triagem operacional por tipo, sem avaliação contextual completa ou equivalência com as categorias jurídicas de dados pessoais sensíveis do art. 5º, II, da LGPD [1].
 
-Mascaramento não é, por si só, anonimização. Informações não detectadas e combinações de atributos podem permitir a associação a uma pessoa. A ferramenta auxilia a redução de exposição dos intervalos encontrados, mantendo a revisão humana antes do compartilhamento [1].
+Quando a finalidade exige preservar informação estatística, a generalização pode ser avaliada, por exemplo agrupando idades em faixas. A técnica implementada no Escudo é o mascaramento integral. A anonimização depende do risco de reidentificação a partir dos dados restantes e do contexto do compartilhamento [1, 6].
 
 ## 4. Fluxo e cuidados de implementação
 
-1. O usuário seleciona TXT/CSV ou cola texto. O limite de entrada é 2 MB; o modo híbrido tem limite adicional de 150 mil caracteres no serviço de entidades. CSVs são limitados a 10 mil linhas e 50 mil células para restringir consumo de memória.
+1. O usuário seleciona TXT ou CSV ou cola texto. A entrada aceita até 2 MiB (2.097.152 bytes em UTF-8). O CSV comporta até 10 mil linhas e 50 mil células. O modo híbrido aplica também o limite de 150 mil caracteres e o limite de 2 MiB ao corpo da requisição.
 2. O conteúdo é lido pelo navegador. Arquivos CSV são interpretados por célula, respeitando aspas, quebras de linha e delimitadores. Cabeçalhos ajudam a contextualizar identificadores, mas não constituem prova de que o conteúdo é pessoal.
 3. O motor de regras identifica candidatos. No modo híbrido, o texto é enviado exclusivamente ao servidor Python na mesma origem da aplicação local, que devolve tipos e posições, sem repetir os valores na resposta.
 4. O sistema une detecções sobrepostas, aplica o mascaramento e apresenta original, resultado e contagens para revisão.
@@ -62,6 +62,8 @@ Mascaramento não é, por si só, anonimização. Informações não detectadas 
 O modo por regras funciona integralmente no navegador e não envia o conteúdo ao serviço de entidades. O modo híbrido utiliza FastAPI e spaCy locais, sem serviços externos de IA. O servidor recebe texto por corpo HTTP limitado e não usa upload multipart ou arquivos temporários de documentos. Não há banco de documentos, histórico persistente ou registro de conteúdo em logs. Respostas utilizam Cache-Control: no-store; o servidor padrão escuta apenas em 127.0.0.1 e rejeita chamadas de outras origens.
 
 Estas medidas se referem ao código da aplicação. Não garantem ausência de swap, dumps ou persistência feita pelo navegador e pelo sistema operacional. A disponibilização remota do serviço Python exigirá revisão específica de transporte, acesso, limites de recursos e infraestrutura. A cópia estática da interface executa apenas o modo de regras, sem simular disponibilidade da IA.
+
+Um teste de capacidade da versão 0.8.0 no Chromium local processou um TXT e um CSV fictícios de 2.097.152 bytes cada. O CSV continha 6.250 linhas e 50 mil células, com 24.996 valores mascarados. O limite atende ao cenário de demonstração testado. A adequação a lotes maiores depende do volume e dos formatos reais a tratar.
 
 ## 5. Benefício quantificável e metodologia
 
@@ -123,3 +125,5 @@ A contribuição deve ser avaliada pelo equilíbrio entre omissões, falsos aler
 [4] EXPLOSION. Portuguese trained pipelines; pt_core_news_sm 3.8.0, model metadata. Disponível em: https://spacy.io/models/pt/ e https://github.com/explosion/spacy-models/blob/master/meta/pt_core_news_sm-3.8.0.json. Acesso em: 17 nov. 2026.
 
 [5] RECEITA FEDERAL DO BRASIL. Receita Federal gera o primeiro CNPJ em formato alfanumérico. 31 jul. 2026. Disponível em: https://www.gov.br/receitafederal/pt-br/assuntos/noticias/2026/julho/receita-federal-gera-o-primeiro-cnpj-em-formato-alfanumerico. Acesso em: 17 nov. 2026.
+
+[6] ANPD. Estudo técnico sobre anonimização de dados na LGPD — análise jurídica. Disponível em https://www.gov.br/anpd/pt-br/centrais-de-conteudo/documentos-tecnicos-orientativos/estudo_tecnico_sobre_anonimizacao_de_dados_na_lgpd___analise_juridica.pdf#page=17. Acesso em 6 dez. 2026.

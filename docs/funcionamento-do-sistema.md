@@ -1,6 +1,6 @@
 # Escudo LGPD — Documentação de funcionamento
 
-**Versão documentada** 0.7.0  
+**Versão documentada** 0.8.0  
 **Data** 6 de dezembro de 2026  
 **Projeto:** Ciberproteção — Grupo G  
 **Endereço do sistema:** [escudo-lgpd.vercel.app](https://escudo-lgpd.vercel.app)
@@ -13,17 +13,17 @@ O Escudo LGPD auxilia na revisão de textos e planilhas antes do compartilhament
 
 O usuário pode revisar as detecções automáticas, manter deliberadamente uma informação visível ou acrescentar a proteção de um trecho que não foi identificado. Ao final, obtém um arquivo protegido e, se desejar, um relatório JSON com contagens e informações sobre o processamento.
 
-O sistema é um protótipo acadêmico de apoio à revisão de privacidade. A detecção pode apresentar omissões e falsos alertas; o mascaramento não garante anonimização nem conformidade integral com a LGPD.
+O sistema é um protótipo acadêmico que apoia a anonimização pelo mascaramento de valores. A revisão humana precisa avaliar omissões e combinações de dados visíveis que possam identificar alguém. [Estudo técnico da ANPD sobre anonimização](https://www.gov.br/anpd/pt-br/centrais-de-conteudo/documentos-tecnicos-orientativos/estudo_tecnico_sobre_anonimizacao_de_dados_na_lgpd___analise_juridica.pdf#page=17)
 
 ## 2. Fluxo de uso
 
 1. **Escolher o perfil.** Selecione **Geral** ou **Bancário** no topo da página. No perfil geral, escolha **Regras e validação** ou **Regras + IA em português** quando o modelo estiver disponível. [Abrir o perfil bancário](https://escudo-lgpd.vercel.app/?perfil=bancario)
 2. **Adicionar conteúdo.** Selecione ou arraste um TXT ou CSV em **Selecionar arquivo**, ou use **Colar texto**. No perfil **Bancário**, **Usar exemplo bancário** carrega um CSV na aba de arquivos ou um texto na aba de texto. No perfil **Geral**, use **Usar exemplo fictício**.
 3. **Definir a proteção de CNPJ.** A opção **Incluir proteção de CNPJ** vem marcada. Chaves Pix que contêm CNPJ são protegidas pelo contexto do campo, independentemente dessa opção.
-4. **Analisar.** Clique em **Analisar e proteger** para abrir a prévia protegida e consultar as contagens e o tempo da análise.
+4. **Analisar.** Clique em **Analisar e mascarar** para abrir a prévia protegida e consultar as contagens e o tempo da análise.
 5. **Revisar.** Use **Comparar** para ver **Original** e **Protegido** juntos. Abra **Ajustar proteção antes de baixar** para conferir ocorrências e adicionar trechos à proteção.
 6. **Exportar.** Use **Baixar arquivo protegido**, **Baixar relatório JSON** ou **Copiar protegido**. A cópia e o arquivo usam a versão protegida disponível na revisão.
-7. **Limpar o documento.** Use **Limpar conteúdo**, ao lado de **Analisar e proteger**, para remover o arquivo e o texto da sessão. O botão também fica disponível para descartar um rascunho antes da análise.
+7. **Limpar o documento.** Use **Limpar conteúdo**, ao lado de **Analisar e mascarar**, para encerrar a revisão e limpar os valores da interface. O botão também fica disponível para descartar um rascunho antes da análise.
 
 Durante a análise, **Cancelar análise** interrompe a espera e a requisição do navegador. Respostas atrasadas não são aplicadas à interface. Um processamento que já começou no servidor pode continuar até terminar.
 
@@ -130,30 +130,30 @@ A prévia mostra o CSV em tabela. A linha 1 corresponde ao cabeçalho e as demai
 
 Em **Comparar**, as tabelas usam a mesma página. Nas telas de computador, as linhas ficam alinhadas e a rolagem acompanha os dois lados. A seleção de colunas e a revisão atualizam a versão protegida durante a comparação. Em telas estreitas, as versões são exibidas em sequência.
 
-Em **Proteção por coluna**, marque **Proteger** abaixo do nome da coluna. As células preenchidas nas linhas de dados recebem o marcador `[CELULA_PROTEGIDA]`. Cada coluna é identificada por sua posição, inclusive quando o CSV tem cabeçalhos repetidos. A seleção vale para todas as páginas e para o arquivo protegido.
+Em **Proteção por coluna**, marque **Proteger** abaixo do nome da coluna. As células preenchidas nas linhas de dados recebem o marcador `[CELULA_MASCARADA]`. Cada coluna é identificada por sua posição, inclusive quando o CSV tem cabeçalhos repetidos. A seleção vale para todas as páginas e para o arquivo protegido.
 
 Essa reconstrução preserva a estrutura dos dados, mas não garante identidade byte a byte com o arquivo original.
 
 ## 6. Mascaramento e prioridade de revisão
 
-Cada intervalo protegido é substituído integralmente por um marcador de categoria:
+Cada intervalo protegido recebe um marcador de categoria na cópia. Por exemplo, `[MASCARADO:CPF]` ocupa o lugar do valor e conserva o rótulo ao redor no TXT ou a posição da célula no CSV.
 
 | Categoria | Marcador |
 | --- | --- |
-| CPF | `[CPF_REMOVIDO]` |
-| CNPJ | `[CNPJ_REMOVIDO]` |
-| E-mail | `[EMAIL_REMOVIDO]` |
-| Telefone | `[TELEFONE_REMOVIDO]` |
-| Cartão | `[CARTAO_REMOVIDO]` |
-| Agência | `[AGENCIA_REMOVIDO]` |
-| Conta | `[CONTA_REMOVIDO]` |
-| Chave Pix | `[CHAVE_PIX_REMOVIDO]` |
-| Código de segurança do cartão | `[CVV_REMOVIDO]` |
-| Pessoa | `[PESSOA_REMOVIDO]` |
-| Endereço | `[ENDERECO_REMOVIDO]` |
-| Localidade | `[LOCALIDADE_REMOVIDO]` |
-| Trecho adicionado na revisão | `[MANUAL_REMOVIDO]` |
-| Célula coberta pela proteção por coluna | `[CELULA_PROTEGIDA]` |
+| CPF | `[MASCARADO:CPF]` |
+| CNPJ | `[MASCARADO:CNPJ]` |
+| E-mail | `[MASCARADO:EMAIL]` |
+| Telefone | `[MASCARADO:TELEFONE]` |
+| Cartão | `[MASCARADO:CARTAO]` |
+| Agência | `[MASCARADO:AGENCIA]` |
+| Conta | `[MASCARADO:CONTA]` |
+| Chave Pix | `[MASCARADO:CHAVE_PIX]` |
+| Código de segurança do cartão | `[MASCARADO:CVV]` |
+| Pessoa | `[MASCARADO:PESSOA]` |
+| Endereço | `[MASCARADO:ENDERECO]` |
+| Localidade | `[MASCARADO:LOCALIDADE]` |
+| Trecho adicionado na revisão | `[MASCARADO:MANUAL]` |
+| Célula coberta pela proteção por coluna | `[CELULA_MASCARADA]` |
 
 Quando detecções se sobrepõem, o sistema protege a união dos intervalos. Isso evita deixar visível o final de um trecho já reconhecido. A proteção por coluna prevalece na escolha do marcador, seguida da marcação manual. A maior prioridade de revisão presente na união é preservada.
 
@@ -190,9 +190,9 @@ Contato: marina@example.com
 No método **Regras e validação**, o CPF e o e-mail são detectados. Para proteger o nome nesse exemplo, o usuário adiciona `Marina Teste` na revisão. O resultado passa a ser:
 
 ```text
-Cliente: [MANUAL_REMOVIDO]
-CPF: [CPF_REMOVIDO]
-Contato: [EMAIL_REMOVIDO]
+Cliente: [MASCARADO:MANUAL]
+CPF: [MASCARADO:CPF]
+Contato: [MASCARADO:EMAIL]
 ```
 
 O reconhecimento automático de nomes está disponível no método híbrido e depende das previsões do modelo. A inclusão manual permite complementar essas previsões ou o método por regras.
@@ -223,7 +223,7 @@ Exemplo resumido correspondente ao caso anterior:
 ```json
 {
   "schema_version": 2,
-  "app_version": "0.7.0",
+  "app_version": "0.8.0",
   "profile": "general",
   "mode": "rules",
   "format": "txt",
@@ -261,9 +261,9 @@ Exemplo do corpo de uma requisição em lote:
 
 As respostas de entidades contêm `start`, `end`, `type`, `source` e `validation`, além da identificação do modelo. As posições usam unidades UTF-16, compatíveis com strings JavaScript, e o limite final `end` é exclusivo. No lote, as posições consideram uma concatenação virtual das células com uma quebra de linha entre elas; cada célula continua sendo analisada separadamente. Essa conversão evita deslocar os trechos quando o conteúdo contém caracteres como emoji.
 
-| Limite | Valor da versão 0.7.0 |
+| Limite | Valor da versão 0.8.0 |
 | --- | --- |
-| Tamanho da entrada | 2.097.152 bytes, apresentados como 2 MB na interface. |
+| Tamanho da entrada | 2 MiB, equivalentes a 2.097.152 bytes em UTF-8. |
 | Codificação de arquivo | UTF-8. |
 | Conteúdo no método híbrido | Até 150 mil caracteres, somados entre as células quando houver CSV. |
 | Linhas de CSV | Até 10 mil, incluindo o cabeçalho. |
@@ -273,6 +273,17 @@ As respostas de entidades contêm `start`, `end`, `type`, `source` e `validation
 | Espera pela API de entidades | Até 60 segundos no cliente. |
 
 A API também limita o corpo HTTP a 2.097.152 bytes, incluindo a estrutura JSON quando utilizado o lote. Entradas inválidas são rejeitadas com mensagens de erro. PDF, DOCX, XLSX, imagens e OCR não são formatos de entrada implementados.
+
+### Teste de capacidade
+
+Em 6 de dezembro de 2026, no Chromium local, foram analisados dois arquivos fictícios com exatamente 2.097.152 bytes. A medição vai da seleção do arquivo até a apresentação do resultado.
+
+| Entrada | Perfil e volume | Tempo observado |
+| --- | --- | --- |
+| TXT | Regras e validação, 1 endereço de e-mail mascarado | 0,59 s |
+| CSV | Bancário, 6.250 linhas incluindo o cabeçalho, 8 colunas e 50 mil células | 0,62 s |
+
+A exportação do CSV preservou as 6.250 linhas e as 8 colunas e aplicou 24.996 máscaras. O navegador rejeitou uma entrada de 2.097.153 bytes. O modo híbrido rejeitou 150.001 caracteres antes do envio ao servidor. O resultado sustenta o teto para a demonstração com documentos pequenos e as planilhas testadas. Um uso com lotes maiores exige medir arquivos representativos, incluindo seus números de linhas, colunas e caracteres.
 
 Se a IA estiver indisponível, a interface permite **Verificar novamente** e mantém o método de regras disponível. Falhas de rede, respostas inválidas e tempo limite geram mensagens ao usuário, sem trocar silenciosamente o método de análise escolhido.
 
@@ -308,7 +319,7 @@ npm.cmd test
 node tests/browser.mjs
 ```
 
-O teste de navegador exige o servidor iniciado e o Chromium instalado pelo Playwright. A versão documentada possui 30 testes JavaScript e 9 testes da API. O teste de navegador verifica os modos de comparação, a paginação compartilhada do CSV, a revisão e o download protegido. O registro das verificações anteriores está em [verificacao.md](verificacao.md).
+O teste de navegador exige o servidor iniciado e o Chromium instalado pelo Playwright. A versão documentada possui 31 testes JavaScript e 9 testes da API. O teste de navegador verifica os modos de comparação, a paginação compartilhada do CSV, a revisão e o download mascarado. O registro das verificações anteriores está em [verificacao.md](verificacao.md).
 
 O script `scripts/evaluate.mjs`, executado por `npm.cmd run evaluate`, realiza o experimento com 50 documentos sintéticos. Ele gera ou substitui arquivos do corpus, resultados e a seção de resultados do trabalho revisado. Essa avaliação mede as detecções automáticas, sem incorporar escolhas manuais de um usuário. Seus resultados não devem ser generalizados para documentos reais. Consulte [resultados-piloto.md](resultados-piloto.md).
 

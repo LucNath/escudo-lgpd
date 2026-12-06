@@ -64,9 +64,10 @@
             <span class="upload-icon" aria-hidden="true">↑</span>
             <span class="file-status" role="status">
               <strong id="file-label">Arraste um arquivo ou selecione no computador</strong>
-              <span id="file-info">TXT ou CSV em UTF-8 · até 2 MB</span>
+              <span id="file-info">TXT ou CSV em UTF-8 · até 2 MiB</span>
+              <span id="file-limits">CSV · até 10 mil linhas e 50 mil células</span>
             </span>
-            <input type="file" id="file" accept=".txt,.csv,text/plain,text/csv" aria-label="Selecionar arquivo TXT ou CSV" aria-describedby="file-info">
+            <input type="file" id="file" accept=".txt,.csv,text/plain,text/csv" aria-label="Selecionar arquivo TXT ou CSV" aria-describedby="file-info file-limits">
           </label>
         </div>
         <div id="text-panel" role="tabpanel" aria-labelledby="tab-text" hidden>
@@ -94,7 +95,7 @@
         </div>
         <div id="error" class="error" role="alert" hidden></div>
         <div class="analysis-actions">
-          <button class="primary-button" id="analyze" type="button">Analisar e proteger</button>
+          <button class="primary-button" id="analyze" type="button">Analisar e mascarar</button>
           <button class="secondary-button" id="clear" type="button" disabled>Limpar conteúdo</button>
           <button class="secondary-button" id="cancel" type="button" hidden>Cancelar análise</button>
         </div>
@@ -127,7 +128,7 @@
         <p id="result-subtitle"></p>
       </div>
       <dl class="stat-grid">
-        <div class="stat"><dt>Trechos protegidos</dt><dd id="stat-total">0</dd></div>
+        <div class="stat"><dt>Trechos mascarados</dt><dd id="stat-total">0</dd></div>
         <div class="stat"><dt>Tipos encontrados</dt><dd id="stat-types">0</dd></div>
         <div class="stat"><dt>Prioridade alta</dt><dd id="stat-risk">0</dd></div>
         <div class="stat"><dt>Tempo de análise</dt><dd id="stat-time">0<small>ms</small></dd></div>
@@ -198,7 +199,7 @@
             </div>
           </div>
           <div class="preview-foot">
-            <span id="preview-note">Os trechos identificados foram substituídos por marcadores.</span>
+            <span id="preview-note">Os marcadores indicam o tipo de dado mascarado na cópia.</span>
             <button id="copy" class="text-button" type="button">Copiar protegido</button>
           </div>
         </section>
@@ -256,13 +257,13 @@
       </details>
       <p id="review-warning" class="review-warning" role="status" hidden></p>
       <div class="download-bar">
-        <p>Confira os trechos protegidos antes de compartilhar.</p>
+        <p>Confira a cópia mascarada antes de compartilhar.</p>
         <div class="download-actions">
           <button id="download-report" class="secondary-button" type="button">Baixar relatório JSON</button>
           <button id="download" class="primary-button" type="button">Baixar arquivo protegido</button>
         </div>
       </div>
-      <p class="limitation">A detecção automática pode omitir informações e gerar falsos alertas. A revisão humana complementa o mascaramento.</p>
+      <p class="limitation">O mascaramento apoia a anonimização. Na revisão, avalie se os dados visíveis ainda permitem identificar alguém.</p>
     </section>
 
     <footer class="site-footer"><strong>Escudo LGPD</strong><span>Projeto de Ciberproteção · Grupo G</span></footer>
